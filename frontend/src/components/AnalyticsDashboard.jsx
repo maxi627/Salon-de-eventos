@@ -3,6 +3,7 @@ import api from '../api/client';
 import { useAnalytics } from '../hooks/useAdminData';
 import './AnalyticsDashboard.css';
 import IncomeChart from './IncomeChart';
+import SaldosChart from './SaldosChart';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 
 // --- SUB-COMPONENTE: TARJETA DE ESTADÍSTICA ---
@@ -213,6 +214,13 @@ function AnalyticsDashboard() {
               </h4>
               <div className="chart-wrapper">
                 <IncomeChart monthlyData={stats.ingresos_por_mes} />
+              </div>
+
+              <h4 className="panel-title" style={{margin: '2rem 0 1rem', color: '#64748b', fontSize: '0.9rem', textAlign: 'center'}}>
+                Saldos Pendientes de Liquidar por Mes del Evento
+              </h4>
+              <div className="chart-wrapper">
+                <SaldosChart saldosPorMes={stats.saldos_por_mes} />
               </div>
             </div>
 

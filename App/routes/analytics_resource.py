@@ -14,6 +14,7 @@ from app.config.response_builder import ResponseBuilder
 from app.extensions import db, limiter
 from app.mapping import ResponseSchema
 from app.models import Fecha, Gasto, Pago, Reserva
+from app.saldos import saldos_por_mes
 from app.utils.decorators import admin_required
 
 # Definición del Blueprint
@@ -61,7 +62,8 @@ def get_analytics():
         # Nota: Usamos db.session.query para ser consistentes con los rollbacks
         reservas_confirmadas = db.session.query(Reserva).options(
             joinedload(Reserva.pagos),
-            joinedload(Reserva.usuario)
+            joinedload(Reserva.usuario),
+            joinedload(Reserva.fecha)
         ).filter_by(estado='confirmada').all()
         
         total_a_liquidar = sum(reserva.saldo_restante for reserva in reservas_confirmadas)
@@ -210,6 +212,8 @@ def get_analytics():
             "reservas_mes_seleccionado": reservas_mes_seleccionado,
             "tendencia_ingresos_porcentaje": round(tendencia_ingresos, 2),
             "dinero_por_liquidar": total_a_liquidar,
+            # Gráfico de saldos pendientes por mes del evento (todos los meses con algo por cobrar)
+            "saldos_por_mes": saldos_por_mes(reservas_confirmadas),
             "ingresos_por_mes": ingresos_año_completo,
             "desglose_gastos": desglose_gastos,         
             "ultimos_movimientos": ultimos_movimientos  

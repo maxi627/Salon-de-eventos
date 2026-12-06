@@ -291,3 +291,10 @@
   .stats-grid { grid-template-columns: 1fr; }
   .main-chart-section, .side-panel-card { padding: 0.85rem; }
 }
+/* Gráfico de saldos pendientes por mes: mensaje cuando no hay nada por cobrar */
+.saldos-chart-vacio {
+  margin: 1.5rem 0;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
