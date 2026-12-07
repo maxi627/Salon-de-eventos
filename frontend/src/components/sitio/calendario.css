@@ -222,3 +222,4 @@
 .sv-resumen__tomado { margin: 0; font-weight: 600; color: var(--sv-gris-txt, #7A7066); }
 .sv-resumen__noche-libre { margin: 0; font-weight: 600; color: #3E4A89; }
 .sv-resumen__turno--noche .sv-resumen__boton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.sv-resumen__turno--noche .sv-resumen__boton + .sv-resumen__boton { margin-top: 8px; }

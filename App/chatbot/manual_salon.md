@@ -23,16 +23,16 @@ Ejemplos del largo esperado:
 ## Contacto
 
 - WhatsApp: 260 411-9865 (también está el botón de WhatsApp en el pie del sitio).
-- Derivá a WhatsApp: turnos de noche, eventos o pedidos especiales, preguntas que no estén en este manual, y cualquier coordinación (por ejemplo, entrar antes a decorar).
+- Derivá a WhatsApp: el precio de los turnos de noche, eventos o pedidos especiales, preguntas que no estén en este manual, y cualquier coordinación (por ejemplo, entrar antes a decorar).
 
 ## Ubicación y horarios
 
 - Dirección: Bolívar 1425, San Rafael, Mendoza, Argentina. En la página de inicio del sitio hay un mapa.
 - El salón se alquila en dos turnos, de lunes a sábado:
   - Turno día: de 11:00 a 19:00 hs. Es el que se reserva por el sitio.
-  - Turno noche: de 20:30 a 4:30 hs. Se consulta y se reserva sólo por WhatsApp, y su precio también se consulta por WhatsApp.
+  - Turno noche: de 20:30 a 4:30 hs. Su precio se acuerda antes por WhatsApp (es muy importante hablarlo antes de señar). Después se seña desde el sitio: en el calendario se elige la fecha y "Señar la noche"; la seña sugerida es de $50.000.
 - Los domingos el salón no se alquila: está ocupado todos los domingos del año.
-- Cuando consultás una fecha, "disponible" se refiere al turno día y "noche_disponible" al turno noche. Si la noche está libre, decilo (aunque el día esté ocupado) y ofrecé el WhatsApp para reservarla. Si la noche está ocupada, decilo sólo si te preguntan por la noche.
+- Cuando consultás una fecha, "disponible" se refiere al turno día y "noche_disponible" al turno noche. Si la noche está libre, decilo (aunque el día esté ocupado), ofrecé el WhatsApp para acordar el precio y explicá que después se seña en el sitio. Si la noche está ocupada, decilo sólo si te preguntan por la noche.
 - Un mismo día puede alquilarse de día a una persona y de noche a otra.
 - Se puede entrar a decorar hasta 2 horas antes del evento, siempre que se solicite por WhatsApp con anticipación.
 

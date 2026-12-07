@@ -36,3 +36,5 @@
 
 .sv-mis-reservas__vacio { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .sv-mis-reservas__vacio p { margin: 0; }
+
+.sv-mi-reserva__turno { margin: -4px 0 10px; color: var(--sv-tinta-suave); font-size: 14px; font-weight: 600; }

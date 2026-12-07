@@ -18,7 +18,7 @@ function aFecha(texto) {
   return new Date(y, m - 1, d);
 }
 
-function esTextoValido(texto) {
+export function esTextoValido(texto) {
   return typeof texto === 'string' && FORMATO.test(texto) && aTextoFecha(aFecha(texto)) === texto;
 }
 

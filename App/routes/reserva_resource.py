@@ -117,15 +117,16 @@ def request_by_user():
         except ValueError as err:
             return response_builder.add_message(str(err)).add_status_code(422).build(), 422
 
+        # Turno día, o noche con la casilla de precio acordado. Se valida antes de guardar el archivo,
+        # así un pedido rechazado no deja un comprobante suelto en el servidor.
+        reserva_data = datos_reserva_online(request.form, fecha_id, user_id)
+
         # El nombre lo genera el servidor; el original del cliente se descarta
         nombre_seguro = f"{int(datetime.utcnow().timestamp())}_{uuid.uuid4().hex}.{extension}"
         
         ruta_local = os.path.join('/home/flaskapp/app/uploads', nombre_seguro)
         archivo.save(ruta_local)
 
-        # Por el sitio solo se reserva el turno día (el turno noche se pide por WhatsApp)
-        reserva_data = datos_reserva_online(request.form, fecha_id, user_id)
-        
         reserva = reserva_schema.load(reserva_data)
         
         # --- CORRECCIÓN DE SEGURIDAD AQUÍ ---
