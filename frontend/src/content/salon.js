@@ -27,6 +27,9 @@ export const SALON = {
   mapaEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3282.653457813076!2d-68.313890123447!3d-34.63821707294406!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9679a9bdbd71ebbd%3A0xf07b4cc0a177c032!2sSal%C3%B3n%20de%20eventos!5e0!3m2!1ses-419!2sar!4v1709584000000!5m2!1ses-419!2sar',
 };
 
+// Seña sugerida para el turno noche (su precio se acuerda antes por WhatsApp).
+export const SENA_NOCHE_SUGERIDA = 50000;
+
 export function whatsappConTexto(texto) {
   return `${SALON.whatsappUrl}?text=${encodeURIComponent(texto)}`;
 }
