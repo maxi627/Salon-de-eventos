@@ -1,6 +1,9 @@
 from datetime import time
 from types import SimpleNamespace
 
+import pytest
+from marshmallow import ValidationError
+
 from app.reserva_datos import datos_reserva_online, horarios_del_contrato
 
 
@@ -19,15 +22,42 @@ def test_contrato_respeta_horario_cargado():
     assert datos == {"hora_inicio": "12:00", "hora_fin": "00:00", "turno_nombre": "Completo"}
 
 
-def test_reserva_online_siempre_es_de_dia():
-    form = {"turno": "noche", "cantidad_personas": "30", "hora_inicio": "20:30", "hora_fin": "04:30"}
-    datos = datos_reserva_online(form, fecha_id="12", user_id=7)
-    assert datos["turno"] == "dia"
-    assert datos["fecha_id"] == 12 and datos["usuario_id"] == 7
-    assert datos["estado"] == "pendiente" and datos["comprobante_url"] == "procesando..."
-    assert datos["cantidad_personas"] == "30"
-    # tampoco se aceptan horarios de noche desde el sitio: el contrato usa el horario del turno día
+CONSTANCIA = "El cliente confirmó al reservar online que acordó el precio del turno noche por WhatsApp."
+MENSAJE_CASILLA = "Tenés que confirmar que ya acordaste el precio del turno noche por WhatsApp."
+
+
+def test_reserva_online_de_dia_por_defecto():
+    for form in ({}, {"turno": ""}, {"turno": "dia"}):
+        datos = datos_reserva_online(form, fecha_id="12", user_id=7)
+        assert datos["turno"] == "dia"
+        assert datos["fecha_id"] == 12 and datos["usuario_id"] == 7
+        assert datos["estado"] == "pendiente" and datos["comprobante_url"] == "procesando..."
+        assert not datos.get("observaciones")
+        assert datos["hora_inicio"] is None and datos["hora_fin"] is None
+
+
+def test_reserva_online_de_noche_con_casilla():
+    form = {"turno": "noche", "precio_noche_acordado": "1", "hora_inicio": "20:30", "hora_fin": "04:30"}
+    datos = datos_reserva_online(form, fecha_id=5, user_id=7)
+    assert datos["turno"] == "noche"
+    assert datos["observaciones"].startswith(CONSTANCIA)
+    # los horarios no se toman del sitio: el contrato usa los del turno
     assert datos["hora_inicio"] is None and datos["hora_fin"] is None
+    for valor in ("true", "on"):
+        assert datos_reserva_online({"turno": "noche", "precio_noche_acordado": valor}, 5, 7)["turno"] == "noche"
+
+
+def test_reserva_online_de_noche_sin_casilla_falla():
+    for form in ({"turno": "noche"}, {"turno": "noche", "precio_noche_acordado": "0"}):
+        with pytest.raises(ValidationError) as err:
+            datos_reserva_online(form, fecha_id=5, user_id=7)
+        assert MENSAJE_CASILLA in str(err.value.messages)
+
+
+def test_reserva_online_no_acepta_completo_ni_otros():
+    for turno in ("completo", "tarde"):
+        with pytest.raises(ValidationError):
+            datos_reserva_online({"turno": turno, "precio_noche_acordado": "1"}, fecha_id=5, user_id=7)
 
 
 def test_reserva_online_sin_cantidad_usa_40():

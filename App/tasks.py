@@ -10,7 +10,7 @@ from werkzeug.datastructures import FileStorage
 
 from app.extensions import cache, db
 from app.models import Fecha, Reserva
-from app.turnos import aplicar_estados
+from app.turnos import HORARIOS, NOMBRES, aplicar_estados
 from app.services.push_notification_service import PushNotificationService
 from app.utils.storage import upload_file_to_r2
 from app.services import NotificationService
@@ -132,7 +132,11 @@ def procesar_reserva_background(reserva_id: int, ruta_archivo_local: str = None)
             u = reserva.usuario
             nombre_cliente = f"{u.nombre} {u.apellido}" if u else "Nuevo Cliente"
             telegram = PushNotificationService()
-            mensaje = f"👤 *Cliente:* {nombre_cliente}\n📅 *Fecha:* {fecha.dia if fecha else 'N/A'}\n✅ *Reserva solicitada y agendada exitosamente*"
+            turno = reserva.turno or 'dia'
+            desde, hasta = HORARIOS[turno]
+            icono_turno = "🌙" if turno == "noche" else "☀️"
+            linea_turno = f"{icono_turno} *Turno:* {NOMBRES[turno]} ({desde.strftime('%H:%M')} a {hasta.strftime('%H:%M')})"
+            mensaje = f"👤 *Cliente:* {nombre_cliente}\n📅 *Fecha:* {fecha.dia if fecha else 'N/A'}\n{linea_turno}\n✅ *Reserva solicitada y agendada exitosamente*"
             telegram.send_notification(mensaje, title="🆕 ¡Nueva Reserva!")
         except Exception as tel_err:
             sentry_sdk.capture_exception(tel_err)
