@@ -1,13 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { FaCheck, FaCircleCheck, FaCopy, FaFileLines, FaWhatsapp, FaXmark } from 'react-icons/fa6';
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
 import Pasos from '../components/sitio/Pasos';
 import '../components/sitio/reserva-pasos.css';
 import SubirComprobante from '../components/sitio/SubirComprobante';
 import Button from '../components/ui/Button';
-import { SALON, whatsappConTexto } from '../content/salon';
-import { descuentoPorcentaje, esReservable, formatoFechaLarga, formatoPesos, hoyLocal, montoSena, precioDe, precioNormalDe } from '../lib/fechas';
+import { SALON, SENA_NOCHE_SUGERIDA, whatsappConTexto } from '../content/salon';
+import { descuentoPorcentaje, formatoFechaLarga, formatoPesos, hoyLocal, montoSena, precioDe, precioNormalDe } from '../lib/fechas';
+import { esReservableEnTurno, rutaReserva, turnoDeConsulta } from '../lib/reservaOnline';
+import { TURNOS, textoWhatsappNoche } from '../lib/turnos';
 import { sesionValida } from '../lib/sesion';
 
 // Componente con el contrato original
@@ -39,9 +41,12 @@ const ContractTerms = () => (
 
 function Confirmacion() {
   const { dateString } = useParams();
+  // ?turno=noche: la misma página sirve para señar el turno noche (su precio se acuerda por WhatsApp)
+  const turno = turnoDeConsulta(useLocation().search);
+  const esNoche = turno === 'noche';
   const queryClient = useQueryClient();
   const hoy = hoyLocal();
-  const fechaValida = esReservable(dateString, undefined, hoy);
+  const fechaValida = esReservableEnTurno(dateString, undefined, hoy, turno);
   const sesion = sesionValida(localStorage.getItem('authToken'));
 
   const [step, setStep] = useState(1);
@@ -52,6 +57,7 @@ function Confirmacion() {
   const [error, setError] = useState('');
   const [contractAccepted, setContractAccepted] = useState(false);
   const [ageAccepted, setAgeAccepted] = useState(false);
+  const [precioNocheAcordado, setPrecioNocheAcordado] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [receiptFile, setReceiptFile] = useState(null);
   const [paymentCVU, setPaymentCVU] = useState(null);
@@ -71,7 +77,8 @@ function Confirmacion() {
         ]);
         const fechaResult = await fechaResponse.json();
         if (!fechaResponse.ok) throw new Error(fechaResult.message);
-        if (fechaResult.data.estado !== 'disponible') {
+        const estadoDelTurno = turno === 'noche' ? fechaResult.data.estado_noche : fechaResult.data.estado;
+        if ((estadoDelTurno ?? 'disponible') !== 'disponible') {
           throw new Error('Esta fecha ya no está disponible.');
         }
         setFechaInfo(fechaResult.data);
@@ -86,7 +93,7 @@ function Confirmacion() {
       }
     };
     getPageData();
-  }, [dateString, debeCargar]);
+  }, [dateString, debeCargar, turno]);
 
   // Cerrar el contrato con Escape
   useEffect(() => {
@@ -111,12 +118,15 @@ function Confirmacion() {
   }
 
   if (!sesion) {
-    return <Navigate to={`/login?volver=${encodeURIComponent(`/reservar/${dateString}`)}`} replace />;
+    return <Navigate to={`/login?volver=${encodeURIComponent(rutaReserva(dateString, turno))}`} replace />;
   }
 
   const fechaLarga = formatoFechaLarga(dateString);
-  const precio = precioDe(fechaInfo);
+  // El precio del calendario es el del turno día; la noche se acuerda por WhatsApp
+  const precio = esNoche ? null : precioDe(fechaInfo);
   const sena = montoSena(precio);
+  const tituloFecha = fechaLarga.charAt(0).toUpperCase() + fechaLarga.slice(1)
+    + (esNoche ? ` · Noche (${TURNOS.noche.texto})` : '');
 
   const handleCopyCVU = () => {
     if (paymentCVU) {
@@ -145,6 +155,10 @@ function Confirmacion() {
       setError('Tenés que aceptar los términos y subir el comprobante.');
       return;
     }
+    if (esNoche && !precioNocheAcordado) {
+      setError('Tenés que confirmar que ya acordaste el precio del turno noche por WhatsApp.');
+      return;
+    }
     const token = localStorage.getItem('authToken');
     setIsSending(true);
     setError('');
@@ -152,6 +166,8 @@ function Confirmacion() {
     formData.append('fecha_id', fechaInfo.id);
     formData.append('comprobante', receiptFile);
     formData.append('capacidad_declarada', 40);
+    formData.append('turno', turno);
+    if (esNoche) formData.append('precio_noche_acordado', '1');
     try {
       const response = await fetch('/api/v1/reserva/solicitar', {
         method: 'POST',
@@ -209,7 +225,7 @@ function Confirmacion() {
       {step === 1 && (
         <section className="sv-reserva__paso">
           <h1>Leé y aceptá el contrato</h1>
-          <p className="sv-reserva__fecha">{fechaLarga.charAt(0).toUpperCase() + fechaLarga.slice(1)}</p>
+          <p className="sv-reserva__fecha">{tituloFecha}</p>
 
           <div className="sv-tarjeta">
             <Button variant="secundario" onClick={() => setIsModalOpen(true)} className="sv-reserva__leer">
@@ -236,7 +252,7 @@ function Confirmacion() {
         <section className="sv-reserva__paso">
           <h1>Transferí la seña</h1>
           <p className="sv-reserva__fecha">
-            {fechaLarga.charAt(0).toUpperCase() + fechaLarga.slice(1)}
+            {tituloFecha}
             {precio && !descuentoPorcentaje(fechaInfo) ? ` · precio estimado ${formatoPesos(precio)}` : ''}
             {precio && descuentoPorcentaje(fechaInfo)
               ? ` · precio de oferta ${formatoPesos(precio)} (antes ${formatoPesos(precioNormalDe(fechaInfo))})`
@@ -244,7 +260,21 @@ function Confirmacion() {
           </p>
 
           <div className="sv-tarjeta">
-            {sena ? (
+            {esNoche ? (
+              <>
+                <div className="sv-reserva__aviso-noche" role="note">
+                  <p>
+                    <strong>El precio del turno noche se acuerda antes por WhatsApp.</strong> Es muy importante que lo
+                    hayas hablado con nosotros antes de señar.
+                  </p>
+                  <Button variant="secundario" href={whatsappConTexto(textoWhatsappNoche(dateString))} target="_blank" rel="noopener noreferrer">
+                    <FaWhatsapp aria-hidden="true" /> Hablar el precio por WhatsApp
+                  </Button>
+                </div>
+                <p className="sv-reserva__etiqueta">Seña sugerida</p>
+                <p className="sv-reserva__monto">{formatoPesos(SENA_NOCHE_SUGERIDA)}</p>
+              </>
+            ) : sena ? (
               <>
                 <p className="sv-reserva__etiqueta">Monto de la seña (30%)</p>
                 <p className="sv-reserva__monto">{formatoPesos(sena)}</p>
@@ -275,12 +305,19 @@ function Confirmacion() {
             </p>
 
             <SubirComprobante archivo={receiptFile} onElegir={handleFileChange} />
+
+            {esNoche && (
+              <label className="sv-check sv-reserva__check-noche">
+                <input type="checkbox" checked={precioNocheAcordado} onChange={() => setPrecioNocheAcordado(!precioNocheAcordado)} />
+                <span>Ya acordé el precio del turno noche por WhatsApp</span>
+              </label>
+            )}
           </div>
 
           {error && <p className="sv-error" role="alert">{error}</p>}
 
           <div className="sv-reserva__botones">
-            <Button onClick={handleRequestReservation} disabled={isSending || !receiptFile}>
+            <Button onClick={handleRequestReservation} disabled={isSending || !receiptFile || (esNoche && !precioNocheAcordado)}>
               {isSending ? 'Enviando…' : 'Enviar comprobante'}
             </Button>
             <Button variant="secundario" onClick={() => setStep(1)} disabled={isSending}>Volver</Button>
@@ -294,7 +331,7 @@ function Confirmacion() {
           <h1>¡Listo! Tu fecha quedó pre-reservada</h1>
           <p>
             Vamos a revisar tu comprobante y te va a llegar el contrato por correo cuando confirmemos la reserva
-            del {fechaLarga}.
+            del {fechaLarga}{esNoche ? ` (turno noche, ${TURNOS.noche.texto})` : ''}.
           </p>
           <div className="sv-reserva__botones">
             <Button to="/mis-reservas">Ver mis reservas</Button>

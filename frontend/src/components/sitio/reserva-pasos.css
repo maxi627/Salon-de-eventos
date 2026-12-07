@@ -156,3 +156,15 @@
 .sv-modal__cuerpo li { margin-bottom: 10px; }
 .sv-modal__pie { padding: 12px 18px; border-top: 1px solid var(--sv-borde); }
 .sv-modal__pie .sv-boton { width: 100%; }
+
+/* Turno noche: aviso de que el precio se acuerda antes por WhatsApp, y casilla obligatoria */
+.sv-reserva__aviso-noche {
+  background: #EEF0FA;
+  border: 1.5px solid #3E4A89;
+  border-radius: var(--sv-radio-chico);
+  padding: 12px;
+  margin-bottom: 16px;
+}
+.sv-reserva__aviso-noche p { margin: 0 0 10px; color: #29315E; font-size: 14px; line-height: 1.45; }
+.sv-reserva__aviso-noche .sv-boton { display: inline-flex; align-items: center; gap: 8px; }
+.sv-reserva__check-noche { margin-top: 14px; font-weight: 600; }

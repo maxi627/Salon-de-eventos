@@ -106,7 +106,7 @@ export default function Calendario({ porDia, feriados = {}, hoy, mes, onCambiarM
         <li><i className="sv-muestra sv-muestra--pendiente" /> Pendiente</li>
         <li><i className="sv-muestra sv-muestra--ocupado" /> Ocupado</li>
         <li><i className="sv-muestra sv-muestra--domingo" /> Domingo (no se alquila)</li>
-        <li><FaMoon className="sv-leyenda__noche" aria-hidden="true" /> Noche libre (20:30 a 4:30, por WhatsApp)</li>
+        <li><FaMoon className="sv-leyenda__noche" aria-hidden="true" /> Noche libre (20:30 a 4:30)</li>
         {Object.keys(feriados).length > 0 && <li><i className="sv-muestra sv-muestra--feriado" /> Feriado</li>}
         {hayOfertas && <li><i className="sv-muestra sv-muestra--oferta" /> En oferta</li>}
       </ul>

@@ -7,9 +7,9 @@ import Button from '../ui/Button';
 
 const TOMADO = { pendiente: 'pendiente', ocupado: 'ocupado' };
 
-// Resumen de la fecha elegida, por turno: el día se reserva online (precio, seña y botón);
-// la noche, si está libre, se consulta por WhatsApp.
-export default function ResumenFecha({ fecha, info, feriado, hoy, onReservar }) {
+// Resumen de la fecha elegida, por turno: el día se reserva online (precio, seña y botón); la noche
+// también se seña online, pero su precio se acuerda antes por WhatsApp.
+export default function ResumenFecha({ fecha, info, feriado, hoy, onReservar, onReservarNoche }) {
   const ref = useRef(null);
   const precio = precioDe(info);
   const sena = montoSena(precio);
@@ -63,7 +63,8 @@ export default function ResumenFecha({ fecha, info, feriado, hoy, onReservar }) 
           <h3 className="sv-resumen__turno-titulo"><FaMoon aria-hidden="true" /> Noche · {TURNOS.noche.texto}</h3>
           {noche === 'libre' ? (
             <>
-              <p className="sv-resumen__noche-libre">Libre · precio a consultar</p>
+              <p className="sv-resumen__noche-libre">Libre · el precio se acuerda por WhatsApp</p>
+              <Button onClick={onReservarNoche} className="sv-resumen__boton">Señar la noche</Button>
               <Button
                 variant="secundario"
                 href={whatsappConTexto(textoWhatsappNoche(fecha))}
@@ -71,7 +72,7 @@ export default function ResumenFecha({ fecha, info, feriado, hoy, onReservar }) 
                 rel="noopener noreferrer"
                 className="sv-resumen__boton"
               >
-                <FaWhatsapp aria-hidden="true" /> Consultar la noche por WhatsApp
+                <FaWhatsapp aria-hidden="true" /> Consultar precio por WhatsApp
               </Button>
             </>
           ) : (

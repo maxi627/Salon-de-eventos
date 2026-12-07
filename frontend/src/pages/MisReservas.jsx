@@ -4,6 +4,7 @@ import Button from '../components/ui/Button';
 import { whatsappConTexto } from '../content/salon';
 import { useMisReservas } from '../hooks/useAdminData';
 import { formatoFechaLarga, formatoPesos, hoyLocal } from '../lib/fechas';
+import { TURNOS } from '../lib/turnos';
 import { reservasVisibles } from '../lib/misReservas';
 import { sesionValida } from '../lib/sesion';
 import './mis-reservas.css';
@@ -32,6 +33,7 @@ function TarjetaReserva({ reserva }) {
         <h2>{capitalizar(fechaLarga)}</h2>
         <span className={`sv-insignia sv-insignia--${estado.clase}`}>{estado.texto}</span>
       </div>
+      <p className="sv-mi-reserva__turno">Turno {TURNOS[reserva.turno ?? 'dia'].nombre.toLowerCase()} · {TURNOS[reserva.turno ?? 'dia'].texto}</p>
 
       {reserva.estado === 'confirmada' && (
         <>

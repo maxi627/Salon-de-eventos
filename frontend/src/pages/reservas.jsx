@@ -7,6 +7,7 @@ import Button from '../components/ui/Button';
 import { useFechas } from '../hooks/useFechas';
 import { useFeriados } from '../hooks/useFeriados';
 import { esElegible, hoyLocal } from '../lib/fechas';
+import { rutaReserva } from '../lib/reservaOnline';
 import { sesionValida } from '../lib/sesion';
 
 function mesDe(texto) {
@@ -37,8 +38,8 @@ function Reservas() {
 
   const seleccionar = (texto) => setParams({ fecha: texto }, { replace: true });
 
-  const reservar = () => {
-    const destino = `/reservar/${seleccionada}`;
+  const reservar = (turno = 'dia') => {
+    const destino = rutaReserva(seleccionada, turno);
     if (sesionValida(localStorage.getItem('authToken'))) navigate(destino);
     else navigate(`/login?volver=${encodeURIComponent(destino)}`);
   };
@@ -74,11 +75,11 @@ function Reservas() {
 
         <aside className="sv-reservar__lateral">
           {seleccionada ? (
-            <ResumenFecha fecha={seleccionada} info={porDia[seleccionada]} feriado={feriados[seleccionada]} hoy={hoy} onReservar={reservar} />
+            <ResumenFecha fecha={seleccionada} info={porDia[seleccionada]} feriado={feriados[seleccionada]} hoy={hoy} onReservar={() => reservar('dia')} onReservarNoche={() => reservar('noche')} />
           ) : (
             <div className="sv-reservar__ayuda">
               <p><strong>Tocá un día libre</strong> para ver el precio y la seña.</p>
-              <p>La luna marca las noches libres (20:30 a 4:30): se consultan por WhatsApp.</p>
+              <p>La luna marca las noches libres (20:30 a 4:30): se señan acá, acordando antes el precio por WhatsApp.</p>
               <p>La seña es el 30% del precio estimado y se paga por transferencia.</p>
             </div>
           )}
