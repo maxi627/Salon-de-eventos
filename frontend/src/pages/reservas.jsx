@@ -49,8 +49,7 @@ function Reservas() {
       <header className="sv-reservar__encabezado">
         <h1>Elegí la fecha</h1>
         <p>
-          De lunes a sábado, hasta 90 días adelante. Los precios son estimaciones base para 40 personas y pueden
-          variar según el tipo de evento y el horario.
+          De lunes a sábado, hasta 90 días adelante. El precio que ves es para el turno de día y hasta 40 personas.
         </p>
       </header>
 
@@ -79,7 +78,7 @@ function Reservas() {
           ) : (
             <div className="sv-reservar__ayuda">
               <p><strong>Tocá un día libre</strong> para ver el precio y la seña.</p>
-              <p>La luna marca las noches libres (20:30 a 4:30): se señan acá, acordando antes el precio por WhatsApp.</p>
+              <p>La luna marca las noches libres (20:30 a 4:30). La noche se cotiza según el tipo de fiesta: escribinos por WhatsApp y te pasamos el precio enseguida. Después la señás acá.</p>
               <p>La seña es el 30% del precio estimado y se paga por transferencia.</p>
             </div>
           )}

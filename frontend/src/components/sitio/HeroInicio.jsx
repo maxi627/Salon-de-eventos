@@ -23,8 +23,8 @@ export default function HeroInicio() {
       <div className="sv-hero__contenido">
         <h1>Tu evento con parque, pileta y parrilla</h1>
         <p className="sv-hero__bajada">
-          Un salón para hasta 40 personas en San Rafael, de lunes a sábado, de día o de noche. Mirá las fechas
-          libres con su precio y reservá online.
+          Un salón amplio en San Rafael para tu evento de hasta 40 personas, de lunes a sábado. De día de 11 a 19 h
+          o de noche de 20:30 a 4:30. Mirá las fechas libres con su precio y reservá online.
         </p>
         <div className="sv-hero__botones">
           <Button to="/reservar" className="sv-hero__boton-principal">Ver fechas y precios</Button>

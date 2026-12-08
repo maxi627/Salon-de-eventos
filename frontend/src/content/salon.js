@@ -2,6 +2,7 @@
 // Las respuestas tienen que coincidir con App/chatbot/manual_salon.md (lo que dice el chat).
 import {
   FaCar,
+  FaChair,
   FaFire,
   FaGamepad,
   FaKitchenSet,
@@ -35,7 +36,8 @@ export function whatsappConTexto(texto) {
 }
 
 export const QUE_INCLUYE = [
-  { icono: FaUsers, titulo: 'Hasta 40 personas', detalle: '25 sillas y 4 mesones' },
+  { icono: FaUsers, titulo: 'Hasta 40 personas', detalle: 'Salón amplio: lugar de sobra para mesas, baile y mesa dulce' },
+  { icono: FaChair, titulo: 'Sillas y mesones', detalle: '25 sillas y 3 mesones. Si son más, podés traer sillas extra.' },
   { icono: FaKitchenSet, titulo: 'Cocina completa', detalle: 'Heladera, freezer y gas' },
   { icono: FaFire, titulo: 'Parrilla', detalle: 'En el parque' },
   { icono: FaPersonSwimming, titulo: 'Pileta', detalle: 'En verano, de uso libre' },

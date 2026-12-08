@@ -39,7 +39,7 @@ Ejemplos del largo esperado:
 ## Capacidad y qué incluye el alquiler
 
 - Capacidad máxima: 40 personas en total. Es un límite estricto por razones de seguridad y de comodidad del espacio; no se permite superarlo bajo ninguna circunstancia.
-- El salón incluye 25 sillas y 4 mesones. Si necesitan más, pueden llevar las suyas; el salón no tiene sillas ni mesas extra para alquilar ni prestar.
+- El salón incluye 25 sillas y 3 mesones. Si necesitan más, pueden llevar las suyas; el salón no tiene sillas ni mesas extra para alquilar ni prestar.
 - Cocina completa con heladera, freezer y pava eléctrica (la cocina funciona con garrafa, que provee el salón).
 - Parrillas.
 - El salón no tiene vajilla, utensilios ni ollas: hay que llevar todo lo necesario.

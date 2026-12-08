@@ -143,8 +143,10 @@
 .sv-incluye__icono { color: var(--sv-terracota); font-size: 22px; margin-bottom: 8px; }
 .sv-incluye__item strong { font-size: 15px; }
 .sv-incluye__item span { color: var(--sv-tinta-suave); font-size: 13.5px; }
+.sv-incluye__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (min-width: 860px) {
-  .sv-incluye { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .sv-incluye { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .sv-incluye__item:last-child:nth-child(odd) { grid-column: auto; }
 }
 
 /* --- Fotos --- */
