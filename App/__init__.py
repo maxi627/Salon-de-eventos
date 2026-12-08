@@ -26,11 +26,16 @@ def create_app(config_name=None):
             dsn=sentry_dsn,
             integrations=[FlaskIntegration()],
             traces_sample_rate=0.2,
-            send_default_pii=False
+            send_default_pii=False,
+            # Logs: registro de movimientos de plata del panel (app/auditoria.py)
+            enable_logs=True,
         )
 
     # Inicialización de extensiones
     db.init_app(app)
+    # Copia a Sentry Logs de cada movimiento de plata, después del commit
+    from app.auditoria import instalar_envio_a_sentry
+    instalar_envio_a_sentry(db.session)
     cache.init_app(app)
     limiter.init_app(app)
     jwt.init_app(app)

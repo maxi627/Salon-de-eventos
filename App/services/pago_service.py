@@ -3,6 +3,7 @@ from app.repositories.pago_repository import PagoRepository
 from app.services.reserva_services import ReservaService
 from app.utils.decorators import transactional
 from app.extensions import db
+from app.auditoria import datos_de_reserva, registrar
 
 class PagoService:
     def __init__(self):
@@ -28,6 +29,9 @@ class PagoService:
             return False
         
         reserva_id = pago.reserva_id
+        # Auditoría de plata: queda el monto borrado (el repositorio hace commit al borrar)
+        detalle = {**datos_de_reserva(pago.reserva), 'fecha_pago': pago.fecha_pago}
+        registrar('pago_borrado', 'pago', pago.id, pago.monto, detalle)
         self.repository.delete(pago)
         
         # Empujamos la eliminación a la base de datos 
