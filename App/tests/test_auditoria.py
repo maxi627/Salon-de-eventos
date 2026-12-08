@@ -51,6 +51,13 @@ def test_cambios_de_reserva_solo_estado_y_valor():
     assert cambios_de_reserva(antes, solo_horario) == {}
 
 
+def test_mismo_precio_como_texto_o_numero_no_es_un_cambio():
+    assert cambios_de_reserva({"estado": "confirmada", "valor_alquiler": 180000.0},
+                              {"estado": "confirmada", "valor_alquiler": "180000"}) == {}
+    assert cambios_de_reserva({"valor_alquiler": None}, {"valor_alquiler": 0}) == {}
+    assert cambios_de_reserva({"valor_alquiler": 0.0}, {"valor_alquiler": "200000"}) == {"valor_alquiler": [0.0, 200000.0]}
+
+
 def test_registrar_guarda_la_fila_en_la_transaccion(app_db):
     registrar("pago_registrado", "pago", 7, 50000.0, DETALLE, admin=ADMIN)
     db.session.commit()

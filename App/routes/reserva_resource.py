@@ -199,7 +199,7 @@ def create_for_admin():
         reserva.ip_aceptacion = get_client_ip()
         reserva.fecha_aceptacion = datetime.utcnow()
 
-        reserva_creada = service.add(reserva)
+        reserva_creada = service.add(reserva, auditar=True)
 
         if reserva_creada.estado == 'confirmada':
             enviar_contrato_background.delay(reserva_creada.id)

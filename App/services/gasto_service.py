@@ -2,6 +2,8 @@ from typing import List
 
 from app.models import Gasto
 from app.repositories.gasto_repository import GastoRepository
+from app.auditoria import admin_actual_id, registrar
+from app.extensions import db
 from app.utils.decorators import transactional
 
 class GastoService:
@@ -30,8 +32,19 @@ class GastoService:
 
     @transactional
     def add(self, gasto: Gasto) -> Gasto:
-        return self.repository.add(gasto)
+        gasto.registrado_por_id = admin_actual_id()
+        gasto = self.repository.add(gasto)
+        db.session.flush()
+        registrar('gasto_registrado', 'gasto', gasto.id, gasto.monto, _detalle_gasto(gasto))
+        return gasto
 
     @transactional
     def delete(self, gasto_id: int) -> bool:
+        gasto = self.repository.get_by_id(gasto_id)
+        if gasto:
+            registrar('gasto_borrado', 'gasto', gasto.id, gasto.monto, _detalle_gasto(gasto))
         return self.repository.delete(gasto_id)
+
+
+def _detalle_gasto(gasto) -> dict:
+    return {'descripcion': gasto.descripcion, 'categoria': gasto.categoria, 'fecha': gasto.fecha}

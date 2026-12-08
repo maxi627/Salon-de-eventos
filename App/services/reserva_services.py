@@ -13,6 +13,7 @@ from app.models import Fecha, Reserva
 from app.repositories import ReservaRepository
 from app.services import NotificationService
 from app.services.fecha_services import FechaService
+from app.auditoria import cambios_de_reserva, datos_de_reserva, registrar
 from app.turnos import aplicar_estados, validar_reactivacion, validar_turno_disponible
 from app.utils.decorators import transactional
 from app.utils.file_validation import detectar_tipo_archivo
@@ -70,7 +71,7 @@ class ReservaService:
 
 
     @transactional
-    def add(self, reserva: Reserva) -> Reserva:
+    def add(self, reserva: Reserva, auditar: bool = False) -> Reserva:
         # 1. Bloqueo Distribuido (Redis)
         with self.fecha_service.redis_lock(reserva.fecha_id):
             
@@ -87,6 +88,11 @@ class ReservaService:
 
             # 3. Estados de los turnos de la fecha, recalculados con la reserva nueva (genera el ID)
             self._recalcular_turnos(fecha_a_reservar)
+
+            # Auditoría de plata: solo las reservas que carga un administrador desde el panel
+            if auditar:
+                registrar('reserva_creada', 'reserva', reserva.id, reserva.valor_alquiler,
+                          {**datos_de_reserva(reserva), 'estado': reserva.estado})
             
             # 4. Limpieza y actualización de caché
             cache.clear() 
@@ -113,9 +119,17 @@ class ReservaService:
                                              Reserva.id != reserva_a_actualizar.id).all()
                 validar_reactivacion(otras, reserva_a_actualizar.turno)
 
+            antes = {'estado': reserva_a_actualizar.estado, 'valor_alquiler': reserva_a_actualizar.valor_alquiler}
             for key, value in updated_data.items():
                 if hasattr(reserva_a_actualizar, key):
                     setattr(reserva_a_actualizar, key, value)
+            cambios = cambios_de_reserva(antes, {'estado': reserva_a_actualizar.estado,
+                                                 'valor_alquiler': reserva_a_actualizar.valor_alquiler})
+            if cambios:
+                # Auditoría de plata: cambio de estado o de precio
+                registrar('reserva_modificada', 'reserva', reserva_a_actualizar.id,
+                          float(reserva_a_actualizar.valor_alquiler or 0),
+                          {**datos_de_reserva(reserva_a_actualizar), 'cambios': cambios})
 
             # Los estados de los turnos de la fecha salen de sus reservas activas
             self._recalcular_turnos(reserva_a_actualizar.fecha)
@@ -133,7 +147,10 @@ class ReservaService:
             if not reserva_a_archivar:
                 return False
             
+            estado_anterior = reserva_a_archivar.estado
             reserva_a_archivar.estado = 'archivada'
+            registrar('reserva_archivada', 'reserva', reserva_a_archivar.id, reserva_a_archivar.valor_alquiler,
+                      {**datos_de_reserva(reserva_a_archivar), 'estado_anterior': estado_anterior})
 
             # Libera su turno solo si ninguna otra reserva activa de la fecha lo ocupa
             self._recalcular_turnos(reserva_a_archivar.fecha)
@@ -334,6 +351,9 @@ class ReservaService:
         reserva.requiere_reintegro = False
         reserva.estado = 'archivada'
         self._recalcular_turnos(reserva.fecha)
+        # Auditoría de plata: el sistema no sabe cuánto se devolvió; queda lo pagado como referencia
+        pagado = sum(p.monto for p in reserva.pagos)
+        registrar('reintegro_pagado', 'reserva', reserva.id, pagado, datos_de_reserva(reserva))
         
         # 2. Leer los bytes del archivo que subiste desde React en memoria
         file_bytes = comprobante_file.read()

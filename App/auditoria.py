@@ -21,9 +21,24 @@ _CAMPOS_RESERVA = ("estado", "valor_alquiler")
 _DETALLE_PARA_SENTRY = ("reserva_id", "fecha_evento", "turno")
 
 
+def _normalizar(campo, valor):
+    # El panel manda el precio como texto o como número; vacío equivale a 0
+    if campo == "valor_alquiler":
+        try:
+            return float(valor or 0)
+        except (TypeError, ValueError):
+            return valor
+    return valor
+
+
 def cambios_de_reserva(antes: dict, despues: dict) -> dict:
     """{campo: [antes, despues]} de los campos que mueven plata (estado y valor del alquiler)."""
-    return {c: [antes.get(c), despues.get(c)] for c in _CAMPOS_RESERVA if antes.get(c) != despues.get(c)}
+    cambios = {}
+    for campo in _CAMPOS_RESERVA:
+        viejo, nuevo = _normalizar(campo, antes.get(campo)), _normalizar(campo, despues.get(campo))
+        if viejo != nuevo:
+            cambios[campo] = [viejo, nuevo]
+    return cambios
 
 
 def datos_de_reserva(reserva) -> dict:

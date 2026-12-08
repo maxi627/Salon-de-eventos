@@ -10,6 +10,7 @@ from marshmallow import ValidationError
 from app.config.response_builder import ResponseBuilder
 from app.extensions import db
 from app.mapping import PagoSchema, ResponseSchema
+from app.auditoria import admin_actual_id, datos_de_reserva, registrar
 from app.models import Pago, Reserva
 from app.services.pago_service import PagoService
 from app.utils.decorators import admin_required
@@ -43,8 +44,12 @@ def add_pago(reserva_id):
         # Cargamos el objeto pago y asignamos la relación
         pago = pago_schema.load(json_data)
         pago.reserva_id = reserva_id
+        pago.registrado_por_id = admin_actual_id()
 
         db.session.add(pago)
+        db.session.flush()
+        # Auditoría de plata: misma transacción que el pago
+        registrar('pago_registrado', 'pago', pago.id, pago.monto, datos_de_reserva(reserva))
         db.session.commit()
 
         data = pago_schema.dump(pago)
