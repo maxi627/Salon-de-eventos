@@ -8,7 +8,7 @@ from flask_jwt_extended import jwt_required
 from marshmallow import ValidationError
 
 from app.config.response_builder import ResponseBuilder
-from app.extensions import db
+from app.extensions import cache, db
 from app.mapping import PagoSchema, ResponseSchema
 from app.auditoria import admin_actual_id, datos_de_reserva, registrar
 from app.models import Pago, Reserva
@@ -51,6 +51,8 @@ def add_pago(reserva_id):
         # Auditoría de plata: misma transacción que el pago
         registrar('pago_registrado', 'pago', pago.id, pago.monto, datos_de_reserva(reserva))
         db.session.commit()
+        # La lista de reservas del panel está en caché: sin esto, el pago no aparece hasta que vence
+        cache.clear()
 
         data = pago_schema.dump(pago)
         return response_builder.add_message("Pago registrado con éxito").add_status_code(201).add_data(data).build(), 201
