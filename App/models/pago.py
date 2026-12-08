@@ -17,4 +17,6 @@ class Pago(db.Model):
     
     # Relación con Reserva
     reserva_id = db.Column(db.Integer, db.ForeignKey('reserva.id'), nullable=False)
+    # Administrador que cargó el pago en el panel (nulo en pagos anteriores al registro de auditoría)
+    registrado_por_id = db.Column(db.Integer, db.ForeignKey('persona.id'), nullable=True)
     reserva = db.relationship('Reserva', back_populates='pagos', lazy='select')

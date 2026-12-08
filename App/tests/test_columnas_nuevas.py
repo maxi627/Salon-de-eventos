@@ -77,3 +77,16 @@ def test_agrega_turno_y_estado_noche(tmp_path):
         with db.engine.connect() as conexion:
             assert conexion.execute(text("SELECT turno FROM reserva")).scalar_one() == "dia"
             assert conexion.execute(text("SELECT estado_noche FROM fecha")).scalar_one() == "disponible"
+
+
+def test_agrega_registrado_por(tmp_path):
+    app, db = _app(tmp_path)
+    with app.app_context():
+        with db.engine.begin() as conexion:
+            conexion.execute(text("CREATE TABLE pago (id INTEGER PRIMARY KEY, monto FLOAT NOT NULL, reserva_id INTEGER)"))
+            conexion.execute(text("CREATE TABLE gasto (id INTEGER PRIMARY KEY, monto FLOAT NOT NULL)"))
+            conexion.execute(text("INSERT INTO pago (monto, reserva_id) VALUES (50000, 1)"))
+        agregadas = agregar_columnas_faltantes(db)
+        assert "pago.registrado_por_id" in agregadas and "gasto.registrado_por_id" in agregadas
+        with db.engine.connect() as conexion:
+            assert conexion.execute(text("SELECT registrado_por_id FROM pago")).scalar_one() is None

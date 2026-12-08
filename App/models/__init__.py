@@ -1,4 +1,5 @@
 from .administrador import Administrador
+from .auditoria import Auditoria
 from .fecha import Fecha
 from .feriado import Feriado
 from .gasto import Gasto

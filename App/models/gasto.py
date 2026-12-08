@@ -13,3 +13,5 @@ class Gasto(db.Model):
     monto = db.Column(db.Float, nullable=False)
     categoria = db.Column(db.String(50), nullable=False) # 'Servicios', 'Insumos', 'Otros'
     fecha = db.Column(db.Date, nullable=False, default=datetime.utcnow)
+    # Administrador que cargó el gasto (nulo en gastos anteriores al registro de auditoría)
+    registrado_por_id = db.Column(db.Integer, db.ForeignKey('persona.id'), nullable=True)

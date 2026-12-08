@@ -8,6 +8,9 @@ COLUMNAS_NUEVAS = [
     # Turnos (día / noche): estado del turno noche de la fecha y turno de cada reserva.
     ("fecha", "estado_noche", "VARCHAR(20) NOT NULL DEFAULT 'disponible'", "VARCHAR(20) NOT NULL DEFAULT 'disponible'"),
     ("reserva", "turno", "VARCHAR(10) NOT NULL DEFAULT 'dia'", "VARCHAR(10) NOT NULL DEFAULT 'dia'"),
+    # Auditoría de plata: administrador que cargó cada pago y cada gasto
+    ("pago", "registrado_por_id", "INTEGER", "INTEGER"),
+    ("gasto", "registrado_por_id", "INTEGER", "INTEGER"),
 ]
 
 
